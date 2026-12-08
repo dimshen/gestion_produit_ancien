@@ -14,6 +14,9 @@ urlpatterns = [
     path("ventes/", views.sales, name="sales"),
     path("ventes/nouvelle/", views.sale_add, name="sale_add"),
     path("ventes/<int:pk>/modifier/", views.sale_edit, name="sale_edit"),
+    path("clients/", views.customers, name="customers"),
+    path("clients/nouveau/", views.customer_form, name="customer_add"),
+    path("clients/<int:pk>/modifier/", views.customer_form, name="customer_edit"),
     path("accounts/login/", auth.LoginView.as_view(), name="login"),
     path("accounts/logout/", auth.LogoutView.as_view(), name="logout"),
 ]

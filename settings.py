@@ -6,6 +6,12 @@ from django.core.management.utils import get_random_secret_key
 BASE_DIR = Path(__file__).resolve().parent
 DEBUG = os.environ.get("DJANGO_DEBUG", "0").strip() == "1"
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "").strip()
+
+if not SECRET_KEY and not DEBUG:
+    key_path = Path("/home/sc2tsta8247/.dimshen-django-secret")
+    if key_path.is_file():
+        SECRET_KEY = key_path.read_text(encoding="utf-8").strip()
+
 if not SECRET_KEY and DEBUG:
     key_path = BASE_DIR / ".dev-secret"
     try:
@@ -14,19 +20,15 @@ if not SECRET_KEY and DEBUG:
     except FileExistsError:
         pass
     SECRET_KEY = key_path.read_text(encoding="utf-8").strip()
-if not SECRET_KEY and not DEBUG:
-    key_path = Path("/home/sc2tsta8247/.dimshen-django-secret")
-    if key_path.is_file():
-        SECRET_KEY = key_path.read_text(encoding="utf-8").strip()
+
 if not SECRET_KEY:
-    raise RuntimeError("Configurez DJANGO_SECRET_KEY.")
+    raise RuntimeError("Configurez DJANGO_SECRET_KEY ou le fichier privé .dimshen-django-secret.")
 
 ALLOWED_HOSTS = [
-    host.strip()
-    for host in os.environ.get(
-        "DJANGO_ALLOWED_HOSTS", "dimshen.hopesdomaine2.top,localhost,127.0.0.1,[::1]"
-    ).split(",")
-    if host.strip()
+    "dimshen.hopesdomaine2.top",
+    "localhost",
+    "127.0.0.1",
+    "[::1]",
 ]
 
 SESSION_COOKIE_SECURE = not DEBUG

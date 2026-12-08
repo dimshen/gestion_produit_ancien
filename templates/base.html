@@ -2,7 +2,7 @@
 <html lang="fr">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% block title %}Gestion des produits{% endblock %}</title>
-<link rel="icon" type="image/webp" href="{% static 'favicon.png' %}">
+<link rel="icon" type="image/png" href="{% static 'favicon.png' %}">
 <link rel="stylesheet" href="{% static 'app.css' %}">
 </head>
 <body>
@@ -13,6 +13,7 @@
 <a href="{% url 'products' %}" {% if request.resolver_match.url_name == "products" or request.resolver_match.url_name == "product_add" or request.resolver_match.url_name == "product_edit" %}aria-current="page"{% endif %}>Produits</a>
 <a href="{% url 'history' %}" {% if request.resolver_match.url_name == "history" or request.resolver_match.url_name == "movement" or request.resolver_match.url_name == "edit_payment_status" and request.GET.source != "ventes" %}aria-current="page"{% endif %}>Mouvements</a>
 <a href="{% url 'sales' %}" {% if request.resolver_match.url_name == "sales" or request.resolver_match.url_name == "sale_add" or request.resolver_match.url_name == "sale_edit" or request.resolver_match.url_name == "edit_payment_status" and request.GET.source == "ventes" %}aria-current="page"{% endif %}>Ventes</a>
+<a href="{% url 'customers' %}" {% if request.resolver_match.url_name == "customers" or request.resolver_match.url_name == "customer_add" or request.resolver_match.url_name == "customer_edit" %}aria-current="page"{% endif %}>Clients</a>
 <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="quiet">Déconnexion</button></form>
 {% endif %}
 </nav></header>

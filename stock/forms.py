@@ -2,7 +2,7 @@ from decimal import Decimal
 
 from django import forms
 
-from .models import Movement, Product
+from .models import Customer, Movement, Product
 
 
 class ProductForm(forms.ModelForm):
@@ -42,7 +42,9 @@ class HistoryFilter(forms.Form):
 
 class SaleEditForm(PaymentStatusForm):
     quantity = MovementForm.base_fields["quantity"]
-    customer = forms.CharField(label="Nom de l’acheteur", max_length=160, required=False)
+    customer = forms.ModelChoiceField(
+        label="Client", queryset=Customer.objects.all(), required=False, empty_label="Sans client"
+    )
     observations = forms.CharField(
         label="Observations", required=False, widget=forms.Textarea(attrs={"rows": 3})
     )
@@ -62,3 +64,12 @@ class SaleFilter(HistoryFilter):
         label="Statut de paiement", required=False,
         choices=[("", "Tous les statuts"), *Movement.PaymentStatus.choices],
     )
+    customer = forms.ModelChoiceField(
+        label="Client", queryset=Customer.objects.all(), required=False, empty_label="Tous les clients"
+    )
+
+
+class CustomerForm(forms.ModelForm):
+    class Meta:
+        model = Customer
+        fields = ["name", "phone"]

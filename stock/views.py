@@ -8,15 +8,18 @@ from django.db.models import F, Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
-from .forms import HistoryFilter, MovementForm, PaymentStatusForm, ProductForm, SaleEditForm, SaleFilter, SaleForm
-from .models import Movement, Product
+from .forms import (
+    CustomerForm, HistoryFilter, MovementForm, PaymentStatusForm, ProductForm,
+    SaleEditForm, SaleFilter, SaleForm,
+)
+from .models import Customer, Movement, Product
 
 
 @login_required
 def dashboard(request):
     today = timezone.localdate()
     movements = Movement.objects.filter(recorded_at__date=today)
-    sales = movements.filter(sale_unit_price__isnull=False).select_related("product")
+    sales = movements.filter(sale_unit_price__isnull=False).select_related("product", "customer")
     recent_sales = []
     sale_count = 0
     paid_total = unpaid_total = Decimal("0.00")
@@ -148,14 +151,17 @@ def record_movement(entry, user):
 @login_required
 def sales(request):
     form = SaleFilter(request.GET or None)
-    items = Movement.objects.filter(sale_unit_price__isnull=False).select_related("product")
+    items = Movement.objects.filter(sale_unit_price__isnull=False).select_related("product", "customer")
     if form.is_valid():
         day = form.cleaned_data["day"]
         status = form.cleaned_data["status"]
+        customer = form.cleaned_data["customer"]
         if day:
             items = items.filter(recorded_at__date=day)
         if status:
             items = items.filter(payment_status=status)
+        if customer:
+            items = items.filter(customer=customer)
     page = Paginator(items, 25).get_page(request.GET.get("page"))
     return render(request, "sales.html", {"form": form, "page": page})
 
@@ -164,7 +170,7 @@ def sales(request):
 def sale_add(request):
     form = SaleForm(
         request.POST if request.method == "POST" else None,
-        initial={"product": request.GET.get("produit")},
+        initial={"product": request.GET.get("produit"), "customer": request.GET.get("customer")},
     )
     if form.is_valid():
         entry = Movement(direction=Movement.Direction.OUT, reason="Vente", **form.cleaned_data)
@@ -179,7 +185,7 @@ def sale_add(request):
 @login_required
 def sale_edit(request, pk):
     sales = Movement.objects.filter(sale_unit_price__isnull=False)
-    sale = get_object_or_404(sales.select_related("product"), pk=pk)
+    sale = get_object_or_404(sales.select_related("product", "customer"), pk=pk)
     form = SaleEditForm(
         request.POST if request.method == "POST" else None,
         initial={name: getattr(sale, name) for name in SaleEditForm.base_fields},
@@ -204,4 +210,29 @@ def sale_edit(request, pk):
         "title": "Modifier la vente",
         "description": str(sale.product),
         "back": "sales",
+    })
+
+
+@login_required
+def customers(request):
+    query = request.GET.get("q", "").strip()
+    items = Customer.objects.all()
+    if query:
+        items = items.filter(Q(name__icontains=query) | Q(phone__icontains=query))
+    page = Paginator(items, 25).get_page(request.GET.get("page"))
+    return render(request, "customers.html", {"page": page, "query": query})
+
+
+@login_required
+def customer_form(request, pk=None):
+    customer = get_object_or_404(Customer, pk=pk) if pk is not None else None
+    form = CustomerForm(request.POST if request.method == "POST" else None, instance=customer)
+    if form.is_valid():
+        form.save()
+        messages.success(request, "Client enregistré.")
+        return redirect("customers")
+    return render(request, "form.html", {
+        "form": form,
+        "title": "Modifier le client" if customer else "Nouveau client",
+        "back": "customers",
     })

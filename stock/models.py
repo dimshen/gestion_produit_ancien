@@ -20,6 +20,17 @@ class Product(models.Model):
         return self.quantity <= self.threshold
 
 
+class Customer(models.Model):
+    name = models.CharField("nom", max_length=160)
+    phone = models.CharField("téléphone", max_length=40, blank=True)
+
+    class Meta:
+        ordering = ["name", "pk"]
+
+    def __str__(self):
+        return f"{self.name} · {self.phone}" if self.phone else self.name
+
+
 class Movement(models.Model):
     class Direction(models.TextChoices):
         IN = "IN", "Entrée"
@@ -38,7 +49,10 @@ class Movement(models.Model):
     sale_unit_price = models.DecimalField(
         "prix de vente unitaire (Ar)", max_digits=12, decimal_places=2, null=True, blank=True
     )
-    customer = models.CharField("client", max_length=160, blank=True)
+    customer = models.ForeignKey(
+        Customer, verbose_name="client", related_name="sales",
+        on_delete=models.PROTECT, null=True, blank=True,
+    )
     observations = models.TextField("observations", blank=True, default="")
     reason = models.CharField("motif", max_length=200, blank=True)
     recorded_at = models.DateTimeField(auto_now_add=True, db_index=True)

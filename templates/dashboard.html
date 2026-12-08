@@ -32,7 +32,7 @@
 {% for sale in recent_sales %}
 <div class="row">
 <div><a href="{% url 'sale_edit' sale.pk %}">{{ sale.product.name }}</a>
-<small>{{ sale.recorded_at|date:"H:i" }} · Qté {{ sale.quantity }}{% if sale.customer %} · {{ sale.customer }}{% endif %}</small></div>
+<small>{{ sale.recorded_at|date:"H:i" }} · Qté {{ sale.quantity }}{% if sale.customer %} · {{ sale.customer.name }}{% endif %}</small></div>
 <div class="sale-amount"><strong>{{ sale.sale_total|floatformat:"-2g" }} Ar</strong>
 <span class="badge {% if sale.payment_status == 'PAID' %}in{% else %}warning{% endif %}">{{ sale.get_payment_status_display }}</span></div>
 </div>
